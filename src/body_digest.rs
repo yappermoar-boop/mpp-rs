@@ -29,9 +29,20 @@ pub fn compute(body: &[u8]) -> BodyDigest {
 }
 
 /// Serializes `body` to JSON, then computes its SHA-256 digest.
+///
+/// # Panics
+///
+/// Panics if serialization fails. Use [`try_compute_json`] for a fallible version.
 pub fn compute_json<T: serde::Serialize>(body: &T) -> BodyDigest {
-    let json = serde_json::to_vec(body).expect("failed to serialize body to JSON");
-    compute(&json)
+    try_compute_json(body).expect("failed to serialize body to JSON")
+}
+
+/// Serializes `body` to JSON, then computes its SHA-256 digest.
+///
+/// Returns an error if serialization fails.
+pub fn try_compute_json<T: serde::Serialize>(body: &T) -> Result<BodyDigest, serde_json::Error> {
+    let json = serde_json::to_vec(body)?;
+    Ok(compute(&json))
 }
 
 /// Verifies that a digest matches the given body bytes.

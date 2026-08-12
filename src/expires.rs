@@ -20,37 +20,44 @@ use crate::error::MppError;
 
 /// Returns an ISO 8601 datetime string `n` seconds from now.
 pub fn seconds(n: u64) -> String {
-    offset(Duration::seconds(n as i64))
+    let secs = n.min(i64::MAX as u64) as i64;
+    offset(Duration::seconds(secs))
 }
 
 /// Returns an ISO 8601 datetime string `n` minutes from now.
 pub fn minutes(n: u64) -> String {
-    offset(Duration::minutes(n as i64))
+    let days = (n.saturating_mul(60)).min(i64::MAX as u64 / 86400) as i64;
+    offset(Duration::seconds(days * 60))
 }
 
 /// Returns an ISO 8601 datetime string `n` hours from now.
 pub fn hours(n: u64) -> String {
-    offset(Duration::hours(n as i64))
+    let hours = (n.saturating_mul(3600)).min(i64::MAX as u64 / 86400) as i64;
+    offset(Duration::seconds(hours * 3600))
 }
 
 /// Returns an ISO 8601 datetime string `n` days from now.
 pub fn days(n: u64) -> String {
-    offset(Duration::days(n as i64))
+    let days = n.min(i64::MAX as u64 / 86400) as i64;
+    offset(Duration::days(days))
 }
 
 /// Returns an ISO 8601 datetime string `n` weeks from now.
 pub fn weeks(n: u64) -> String {
-    offset(Duration::weeks(n as i64))
+    let days = (n.saturating_mul(7)).min(i64::MAX as u64 / 86400) as i64;
+    offset(Duration::days(days))
 }
 
 /// Returns an ISO 8601 datetime string `n` months (30 days each) from now.
 pub fn months(n: u64) -> String {
-    offset(Duration::days(n as i64 * 30))
+    let days = (n.saturating_mul(30)).min(i64::MAX as u64 / 86400) as i64;
+    offset(Duration::days(days))
 }
 
 /// Returns an ISO 8601 datetime string `n` years (365 days each) from now.
 pub fn years(n: u64) -> String {
-    offset(Duration::days(n as i64 * 365))
+    let days = (n.saturating_mul(365)).min(i64::MAX as u64 / 86400) as i64;
+    offset(Duration::days(days))
 }
 
 /// Assert that an expiration timestamp is present, well-formed, and not in the past.
